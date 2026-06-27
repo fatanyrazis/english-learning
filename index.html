@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belajar Bahasa Inggris</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f0f4ff;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  color: #1e1e2e;
+}
+.container { max-width: 640px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 2rem; }
+.header h1 { font-size: 24px; color: #6c63ff; margin-bottom: 6px; }
+.header p { font-size: 14px; color: #666; }
+
+.card {
+  background: white; border-radius: 16px;
+  padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  margin-bottom: 1.25rem;
+}
+
+label { font-size: 13px; font-weight: 600; color: #555; display: block; margin-bottom: 8px; }
+textarea {
+  width: 100%; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid #ddd; font-size: 15px;
+  font-family: inherit; resize: none; min-height: 100px;
+  margin-bottom: 12px;
+}
+textarea:focus { outline: none; border-color: #6c63ff; }
+
+.btn-row { display: flex; gap: 8px; }
+.btn-primary {
+  padding: 11px 24px; border-radius: 8px; border: none;
+  background: #6c63ff; color: white; font-size: 15px;
+  cursor: pointer; font-weight: 600;
+}
+.btn-primary:hover { background: #5a52e0; }
+.btn-secondary {
+  padding: 11px 18px; border-radius: 8px;
+  border: 1px solid #ddd; background: white;
+  font-size: 14px; cursor: pointer; color: #555;
+}
+.btn-secondary:hover { background: #f5f5f5; }
+
+.result-card {
+  background: white; border-radius: 16px;
+  padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  border-left: 4px solid #6c63ff;
+  margin-bottom: 1.25rem; display: none;
+}
+.result-card.show { display: block; }
+
+.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #999; margin-bottom: 4px; font-weight: 600; }
+.orig { font-size: 14px; color: #aaa; margin-bottom: 14px; }
+.corr { font-size: 22px; font-weight: 700; color: #6c63ff; margin-bottom: 12px; line-height: 1.4; }
+.expl { font-size: 14px; color: #555; line-height: 1.8; background: #f8f8ff; border-radius: 8px; padding: 12px 14px; }
+
+.voice-row { margin-top: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.btn-speak {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 20px; border-radius: 8px; border: none;
+  background: #22c55e; color: white; font-size: 14px;
+  font-weight: 600; cursor: pointer;
+}
+.btn-speak:hover { background: #16a34a; }
+.btn-speak.speaking { background: #f59e0b; }
+select {
+  padding: 8px 10px; border-radius: 8px; border: 1px solid #ddd;
+  font-size: 13px; cursor: pointer; color: #555;
+}
+
+.history-card {
+  background: white; border-radius: 16px;
+  padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  display: none;
+}
+.history-card.show { display: block; }
+.history-card h3 { font-size: 14px; font-weight: 600; color: #555; margin-bottom: 12px; }
+.history-item {
+  border: 1px solid #eee; border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 8px;
+  cursor: pointer; transition: border 0.15s;
+}
+.history-item:hover { border-color: #6c63ff; background: #f8f8ff; }
+.hi-orig { font-size: 12px; color: #bbb; margin-bottom: 2px; }
+.hi-corr { font-size: 14px; color: #6c63ff; font-weight: 500; }
+.hi-hint { font-size: 11px; color: #ccc; margin-top: 2px; }
+
+.tip-box {
+  background: #fff8e1; border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 1.25rem;
+  font-size: 13px; color: #92650a; border: 1px solid #ffe082;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>✍️ Belajar Bahasa Inggris</h1>
+    <p>Ketik campur Indonesia-Inggris → dikoreksi + dengar suaranya!</p>
+  </div>
+
+  <div class="tip-box">
+    💡 <strong>Tips:</strong> Ketik bebas campur bahasa Indonesia dan Inggris. Contoh: <em>"i want pergi ke pasar today"</em>
+  </div>
+
+  <div class="card">
+    <label>📝 Tulis kalimatmu</label>
+    <textarea id="input-text" placeholder="Contoh: i want makan siang with my teman..."></textarea>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="doCorrect()">🔍 Koreksi</button>
+      <button class="btn-secondary" onclick="clearAll()">Bersihkan</button>
+    </div>
+  </div>
+
+  <div class="result-card" id="result-card">
+    <div class="lbl">Kamu tulis</div>
+    <div class="orig" id="orig-text"></div>
+    <div class="lbl">Koreksi</div>
+    <div class="corr" id="corr-text"></div>
+    <div class="lbl" style="margin-top:10px">Penjelasan</div>
+    <div class="expl" id="expl-text"></div>
+    <div class="voice-row">
+      <button class="btn-speak" id="btn-speak" onclick="speakCurrent()">🔊 Dengarkan</button>
+      <span style="font-size:13px;color:#888">Kecepatan:</span>
+      <select id="speed">
+        <option value="0.6">Lambat banget</option>
+        <option value="0.8" selected>Lambat</option>
+        <option value="1.0">Normal</option>
+        <option value="1.2">Cepat</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="history-card" id="history-card">
+    <h3>📋 Riwayat — klik untuk dengarkan lagi</h3>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<script>
+// =====================
+// Kamus kata Indonesia → Inggris
+// =====================
+const dict = {
+  // Kata ganti
+  "aku":"I","saya":"I","kamu":"you","dia":"he","mereka":"they","kita":"we","kami":"we",
+  // Kata kerja
+  "mau":"want to","ingin":"want to","pergi":"go","makan":"eat","minum":"drink",
+  "tidur":"sleep","bangun":"wake up","kerja":"work","belajar":"study","beli":"buy",
+  "jual":"sell","bicara":"talk","ngomong":"say","lihat":"see","tonton":"watch",
+  "dengar":"hear","baca":"read","tulis":"write","masak":"cook","mandi":"shower",
+  "pakai":"use","ambil":"take","kasih":"give","tanya":"ask","cari":"find",
+  "pulang":"go home","datang":"come","kirim":"send","terima":"receive","bayar":"pay",
+  "bisa":"can","tidak bisa":"cannot","sudah":"already","belum":"not yet",
+  "lagi":"again","mau":"will","akan":"will","sedang":"currently",
+  // Kata benda umum
+  "rumah":"house","kantor":"office","sekolah":"school","pasar":"market",
+  "toko":"store","jalan":"road","mobil":"car","motor":"motorcycle",
+  "makanan":"food","minuman":"drink","uang":"money","hp":"phone",
+  "laptop":"laptop","baju":"clothes","sepatu":"shoes","tas":"bag",
+  "teman":"friend","keluarga":"family","ibu":"mother","bapak":"father",
+  "adik":"sibling","kakak":"older sibling","anak":"child","suami":"husband","istri":"wife",
+  "pagi":"morning","siang":"afternoon","sore":"evening","malam":"night",
+  "hari ini":"today","besok":"tomorrow","kemarin":"yesterday","sekarang":"now",
+  "nanti":"later","minggu ini":"this week","bulan ini":"this month",
+  // Kata sifat
+  "bagus":"good","jelek":"bad","besar":"big","kecil":"small","panjang":"long",
+  "pendek":"short","mahal":"expensive","murah":"cheap","baru":"new","lama":"old",
+  "cepat":"fast","lambat":"slow","mudah":"easy","susah":"hard","capek":"tired",
+  "lapar":"hungry","haus":"thirsty","senang":"happy","sedih":"sad",
+  "marah":"angry","takut":"scared","bosan":"bored","sibuk":"busy",
+  // Kata keterangan & penghubung
+  "di":"in","ke":"to","dari":"from","dengan":"with","untuk":"for",
+  "karena":"because","tapi":"but","dan":"and","atau":"or","juga":"also",
+  "sangat":"very","terlalu":"too","sudah":"already","tidak":"not","bukan":"not",
+  "ada":"there is","tidak ada":"there is no","sama":"with","tentang":"about",
+  "sebelum":"before","setelah":"after","ketika":"when","kalau":"if",
+  "seperti":"like","hampir":"almost","selalu":"always","sering":"often",
+  "jarang":"rarely","tidak pernah":"never","kadang":"sometimes",
+  // Tempat
+  "sini":"here","sana":"there","mana":"where","lapangan":"field",
+  "rumah sakit":"hospital","apotek":"pharmacy","bank":"bank","mall":"mall",
+  // Kata tanya
+  "apa":"what","siapa":"who","kapan":"when","kenapa":"why","gimana":"how",
+  "berapa":"how many","mana":"where",
+  // Lain-lain
+  "tolong":"please","terima kasih":"thank you","maaf":"sorry","oke":"okay",
+  "ya":"yes","tidak":"no","baik":"good","bantu":"help","coba":"try",
+  "butuh":"need","harus":"must","boleh":"may","lupa":"forget","ingat":"remember"
+};
+
+// =====================
+// Koreksi grammar sederhana
+// =====================
+function correctGrammar(text) {
+  let result = text;
+
+  // Replace Indonesian words with English
+  const sorted = Object.keys(dict).sort((a,b) => b.length - a.length);
+  for (const id of sorted) {
+    const regex = new RegExp('\\b' + id + '\\b', 'gi');
+    result = result.replace(regex, dict[id]);
+  }
+
+  // Fix "want to to" duplicate
+  result = result.replace(/want to to\b/gi, 'want to');
+  result = result.replace(/\bI I\b/gi, 'I');
+
+  // Fix "I want eat" → "I want to eat"
+  result = result.replace(/\b(want|need|like|love|hate|start|begin|try|plan|forget|remember)\s+((?!to\b)\w+)/gi, (m, v, next) => {
+    const verbs = ['eat','drink','go','work','study','buy','sell','talk','see','watch','hear','read','write','cook','shower','use','take','give','ask','find','send','receive','pay','help','call','check','make','do','get','run','walk','sleep','wake','come','bring','think','know','understand'];
+    if (verbs.includes(next.toLowerCase())) return v + ' to ' + next;
+    return m;
+  });
+
+  // "I no shower" → "I didn't shower"  
+  result = result.replace(/\bI\s+not\s+(\w+)/gi, "I didn't $1");
+  result = result.replace(/\bI\s+no\s+(\w+)/gi, "I didn't $1");
+
+  // Capitalize "i" standalone
+  result = result.replace(/\bi\b/g, 'I');
+
+  // Capitalize first letter
+  result = result.charAt(0).toUpperCase() + result.slice(1);
+
+  // Add period if missing
+  if (result && !result.match(/[.!?]$/)) result += '.';
+
+  return result;
+}
+
+function explainCorrection(original, corrected) {
+  const explanations = [];
+  const origLower = original.toLowerCase();
+
+  // Check Indonesian words used
+  const foundID = [];
+  for (const [id, en] of Object.entries(dict)) {
+    if (new RegExp('\\b' + id + '\\b', 'i').test(origLower)) {
+      foundID.push(`"${id}" → "${en}"`);
+      if (foundID.length >= 3) break;
+    }
+  }
+  if (foundID.length > 0) {
+    explanations.push('🔄 Kata Indonesia diubah: ' + foundID.join(', '));
+  }
+
+  if (/\bi\b/.test(original)) {
+    explanations.push('✏️ "i" harus selalu kapital menjadi "I"');
+  }
+
+  if (/\b(want|need|like)\s+(?!to)\w+/i.test(original)) {
+    explanations.push('📌 Setelah "want/need/like" + kata kerja harus pakai "to" → "want to eat"');
+  }
+
+  if (explanations.length === 0) {
+    explanations.push('✓ Kalimat sudah cukup baik, hanya disesuaikan agar lebih natural');
+  }
+
+  return explanations.join('<br>');
+}
+
+// =====================
+// Main logic
+// =====================
+let currentText = '';
+let history = [];
+
+function doCorrect() {
+  const input = document.getElementById('input-text').value.trim();
+  if (!input) return;
+
+  const corrected = correctGrammar(input);
+  const explanation = explainCorrection(input, corrected);
+
+  currentText = corrected;
+
+  document.getElementById('orig-text').textContent = input;
+  document.getElementById('corr-text').textContent = corrected;
+  document.getElementById('expl-text').innerHTML = explanation;
+  document.getElementById('result-card').className = 'result-card show';
+
+  // Auto speak
+  setTimeout(() => speakText(corrected), 300);
+
+  // History
+  history.unshift({ orig: input, corr: corrected });
+  if (history.length > 6) history.pop();
+  renderHistory();
+}
+
+function speakCurrent() { speakText(currentText); }
+
+function speakText(text) {
+  if (!text || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'en-US';
+  utt.rate = parseFloat(document.getElementById('speed').value);
+  utt.pitch = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+  const v = voices.find(v => v.lang === 'en-US' && /female|zira|david|samantha|karen/i.test(v.name))
+    || voices.find(v => v.lang === 'en-US')
+    || voices.find(v => v.lang.startsWith('en'));
+  if (v) utt.voice = v;
+
+  const btn = document.getElementById('btn-speak');
+  utt.onstart = () => { if(btn) { btn.textContent = '⏹ Stop'; btn.className = 'btn-speak speaking'; }};
+  utt.onend = () => { if(btn) { btn.textContent = '🔊 Dengarkan'; btn.className = 'btn-speak'; }};
+
+  window.speechSynthesis.speak(utt);
+}
+
+function renderHistory() {
+  if (!history.length) return;
+  document.getElementById('history-card').className = 'history-card show';
+  document.getElementById('history-list').innerHTML = history.map(h =>
+    `<div class="history-item" onclick="speakText('${h.corr.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">
+      <div class="hi-orig">${h.orig}</div>
+      <div class="hi-corr">→ ${h.corr}</div>
+      <div class="hi-hint">🔊 klik untuk dengar lagi</div>
+    </div>`
+  ).join('');
+}
+
+function clearAll() {
+  document.getElementById('input-text').value = '';
+  document.getElementById('result-card').className = 'result-card';
+  currentText = '';
+  window.speechSynthesis.cancel();
+}
+
+// Enter = koreksi
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('input-text').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doCorrect(); }
+  });
+});
+
+// Load voices
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>
